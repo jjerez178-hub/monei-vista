@@ -797,6 +797,44 @@ input:not(.amount-input)::placeholder,textarea::placeholder{color:var(--muted);o
 .sync-banner button{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r-18);background:var(--surface);border:1px solid var(--line);font-size:var(--fs-13);font-weight:600;color:var(--text)}
 .sync-banner button:disabled{color:var(--muted)}
 @media(min-width:721px){.sync-banner{max-width:560px;margin-left:auto;margin-right:auto}}
+
+/* ===== ajustes de diseño (nov-2026, adenda) ===== */
+/* 1 · Movimientos: sin hueco muerto y filtros compactos; el título comparte fila con el mes */
+@media(max-width:720px){
+ .app[data-page=transactions] #breadcrumb{display:none}
+ .app[data-page=transactions] .page-top{justify-content:flex-end;min-height:0;margin-bottom:-59px;position:relative;z-index:2;pointer-events:none}
+ .app[data-page=transactions] .page-top .month-picker{pointer-events:auto}
+ .app[data-page=transactions] .page-intro{margin:0 0 10px}
+ .app[data-page=transactions] .page-intro h1{line-height:44px;white-space:nowrap}
+ .app[data-page=transactions] .ledger-controls{gap:8px;margin-bottom:4px}
+ .app[data-page=transactions] .ledger-controls .search{min-height:44px;height:44px}
+ .app[data-page=transactions] .search-shell{height:44px}
+ .app[data-page=transactions] .ledger-tabs button{min-height:36px}
+ .app[data-page=transactions] .person-filter select{min-height:44px}
+ .ledger-row{padding:0 2px!important;margin-top:-6px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--fs-12);color:var(--muted)}
+ .ledger-row .person-filter{margin:0;flex:0 1 auto;min-width:0}
+ .ledger-row .person-filter label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .ledger-row .person-filter select{flex:none;width:auto;max-width:56vw;border-radius:var(--r-pill);padding-inline:14px 10px}
+ .ledger-export{display:flex;justify-content:center;padding:6px 0 18px}
+ .ledger-export .link{min-height:44px;font-size:var(--fs-13);color:var(--muted)}
+ .app[data-page=transactions] #transaction-list .journal-ledger{min-height:0}
+ .app[data-page=transactions] #transaction-list .journal-day:first-child{padding-top:4px}
+ .app[data-page=transactions] .diary-main{padding-top:0}
+ .app[data-page=transactions] #transaction-list .journal-day:first-child .journal-day-heading{margin-bottom:6px}
+}
+/* 2 · "RD$ + número" siempre en una línea; el tamaño baja por la escala hasta que cabe (lo ajusta fitAmounts) */
+.allowance-numbers strong,.pie-description strong,.daily-chart-summary strong,.budget-detail-amount strong,.plan-summary strong{white-space:nowrap;overflow-wrap:normal}
+[data-fit="18"]{font-size:var(--fs-18)!important;letter-spacing:-.4px!important}
+[data-fit="16"]{font-size:var(--fs-16)!important;letter-spacing:-.3px!important}
+[data-fit="14"]{font-size:var(--fs-14)!important;letter-spacing:-.2px!important}
+/* 3 · Presupuesto: el mes se dice una sola vez (lo dice el selector) */
+.plan-page .dashboard-title .sub{display:none}
+.nw{white-space:nowrap}
+/* 5 · cápsula: cada etiqueta reserva su ancho en negrita y las columnas siguen al contenido, así nunca se tocan ni se mueven */
+.liquid-interface .bottom nav{display:flex;justify-content:space-between}
+.liquid-interface .bottom nav button{width:auto;flex:1 1 auto;padding-inline:7px}
+.liquid-interface .bottom nav button::after{content:attr(aria-label);display:block;height:0;margin-top:-4px;overflow:hidden;visibility:hidden;font-weight:700;pointer-events:none}
+#nav-indicator{transition:transform 260ms cubic-bezier(.2,.8,.2,1),width 260ms cubic-bezier(.2,.8,.2,1)}
 </style></head><body><script>
 /* oauth hash (9-sep-2026): Supabase vuelve con #access_token=…; se guarda y se limpia antes de que el router lo lea */
 try{if(location.hash.indexOf('access_token=')>=0){sessionStorage.setItem('sb-hash',location.hash.slice(1));history.replaceState(null,'',location.pathname+'#home');}}catch(e){}
@@ -1108,7 +1146,7 @@ document.addEventListener('change',e=>{const context=e.target.dataset.personFilt
 const selectedDayAction=actions['selected-day'];actions['selected-day']=()=>{detailPerson='all';selectedDayAction();};
 document.addEventListener('click',e=>{const type=e.target.closest('button[data-filter]')?.dataset.filter;if(['income','transfer'].includes(type)&&movementPerson!=='all'){movementPerson='all';render();}});
 
-$('#month').innerHTML=options([2025,2026,2027].flatMap(y=>Array.from({length:12},(_,i)=>[y+'-'+String(i+1).padStart(2,'0'),new Date(y,i,1).toLocaleDateString('es-DO',{month:'long',year:'numeric'})])),month);
+$('#month').innerHTML=options([2025,2026,2027].flatMap(y=>Array.from({length:12},(_,i)=>[y+'-'+String(i+1).padStart(2,'0'),new Date(y,i,1).toLocaleDateString('es-DO',{month:'short',year:'numeric'}).replace('.','').replace(' de ',' ')])),month);
 $('#month').onchange=e=>{if(!e.target.value){e.target.value=month;return;}month=e.target.value;render();};$('#add').onclick=choose;$('#close-sheet').onclick=closeSheet;const [initial,params]=location.hash.slice(1).split('?');const detailParams=new URLSearchParams(params||'');selectedPerson=detailParams.get('person')||selectedPerson;selectedCategory=detailParams.get('category')||selectedCategory;selectedDay=detailParams.get('day')||selectedDay;if(views[initial])route=initial;history.replaceState({route,planTab,category:selectedCategory,day:selectedDay,depth:history.state?.depth||0},'', location.hash||'#'+route);render();
 
 </script><script>
@@ -1124,7 +1162,7 @@ function dayGroups(list){if(!list.length)return empty('Sin movimientos','Prueba 
 function matchingMovements(){const q=query.toLocaleLowerCase('es');return sorted().filter(t=>(filter==='all'||t.type===filter)&&(movementPerson==='all'||t.type==='expense'&&personOf(t)===movementPerson)&&(`${t.name} ${t.category} ${accountName(t.account)} ${t.type==='expense'?personName(personOf(t)):''}`).toLocaleLowerCase('es').includes(q));}
 function movementCountLabel(){const n=matchingMovements().length;return n+' '+(n===1?'movimiento':'movimientos');}
 filteredRows=()=>dayGroups(matchingMovements());
-views.transactions=()=>`${heading('Movimientos','')}<div class="ledger-controls"><div class="search-shell">${icon('search')}<input class="field search" id="search" type="search" placeholder="Buscar un movimiento" aria-label="Buscar movimientos" value="${esc(query)}"></div><div class="segmented ledger-tabs">${[['all','Todos'],['expense','Gastos'],['income','Ingresos']].map(([id,label])=>`<button data-filter="${id}" aria-pressed="${filter===id}">${label}</button>`).join('')}</div>${personFilter('movement',movementPerson)}</div><div class="between ledger-count"><span id="count">${movementCountLabel()}</span><button class="link" data-action="export">Exportar CSV</button></div><div id="transaction-list">${filteredRows()}</div>`;
+views.transactions=()=>`${heading('Movimientos','')}<div class="ledger-controls"><div class="search-shell">${icon('search')}<input class="field search" id="search" type="search" placeholder="Buscar un movimiento" aria-label="Buscar movimientos" value="${esc(query)}"></div><div class="segmented ledger-tabs">${[['all','Todos'],['expense','Gastos'],['income','Ingresos']].map(([id,label])=>`<button data-filter="${id}" aria-pressed="${filter===id}">${label}</button>`).join('')}</div><div class="ledger-row"><span id="count">${movementCountLabel()}</span>${personFilter('movement',movementPerson)}</div></div><div id="transaction-list">${filteredRows()}</div><div class="ledger-export"><button class="link" data-action="export">Exportar CSV</button></div>`;
 const categoryBeforeFlow=views.category,personBeforeFlow=views.person,dayBeforeFlow=views.day;
 views.category=()=>categoryBeforeFlow().replace(`<div class="rows">${detailRows(selectedCategory).map(row).join('')}</div>`,dayGroups(detailRows(selectedCategory)));
 views.person=()=>personBeforeFlow().replace(`<div class="rows">${personRows(selectedPerson).map(row).join('')}</div>`,dayGroups(personRows(selectedPerson)));
@@ -2075,7 +2113,7 @@ function parseEmailForTransaction(subject, body, from) {
   let angle=-Math.PI/2;const R=108,RI=70,GAP=0.012;
   const slices=data.map(b=>{const span=Math.max(0,b.limit/total*2*Math.PI-GAP);const a0=angle+GAP/2,a1=a0+span;angle+=b.limit/total*2*Math.PI;const spent=spentBy.get(b.id)||0,frac=Math.min(1,spent/b.limit),over=spent>b.limit;const col=categoryColor(b.category);const plan=`<path d="${arcPath(a0,a1,R,RI)}" fill="${col}" opacity=".32"/>`;const done=frac>0?`<path d="${arcPath(a0,a0+span*frac,R,RI)}" fill="${col}"/>`:'';const ring=over?`<path d="${arcPath(a0,a1,R+6,R+2)}" fill="#b5675c"/>`:'';return `<a href="#${budgetTarget(b.id)}" data-pie-budget="${b.id}" aria-label="Ir a ${esc(b.category)}: ${money(spent)} de ${money(b.limit)}, ${percentText(spent/b.limit*100)}">${plan}${done}${ring}<title>${esc(b.category)} · ${money(spent)} de ${money(b.limit)}</title></a>`;}).join('');
   const pct=spentTotal/total*100;
-  return `<div class="budget-pie-layout"><div class="pie-wrap"><svg class="budget-pie" viewBox="0 0 240 240" role="group" aria-label="Gastado frente a lo planificado por presupuesto">${slices}</svg><div class="pie-center"><b>${percentText(pct)}</b><span>usado</span></div></div><div class="pie-description"><span>Gastado este mes</span><strong>${money(spentTotal)}</strong><p>de ${money(total)} planificados. La parte llena de cada color es lo gastado de ese presupuesto; el borde rojizo marca los que se pasaron.</p></div></div><div class="pie-legend">${data.map(b=>{const spent=spentBy.get(b.id)||0,frac=Math.min(1,spent/b.limit),over=spent>b.limit;return `<button data-action="jump-budget" data-id="${b.id}"><span class="legend-dot" style="background:${categoryColor(b.category)}"></span><span>${esc(b.category)}</span><b>${money(spent)}<small>de ${money(b.limit)} · ${percentText(spent/b.limit*100)}</small></b><span class="legend-bar"><i class="${over?'over':''}" style="width:${(frac*100).toFixed(1)}%"></i></span></button>`;}).join('')}</div>`;
+  return `<div class="budget-pie-layout"><div class="pie-wrap"><svg class="budget-pie" viewBox="0 0 240 240" role="group" aria-label="Gastado frente a lo planificado por presupuesto">${slices}</svg><div class="pie-center">${pct>100?(pct>=200?`<b>${(pct/100).toFixed(1)}×</b><span>lo planificado</span>`:`<b>+${percentText(pct-100)}</b><span>sobre lo planificado</span>`):`<b>${percentText(pct)}</b><span>usado</span>`}</div></div><div class="pie-description"><span>Gastado este mes</span><strong>${money(spentTotal)}</strong><p>${spentTotal>total?`Te pasaste por <span class="nw">${money(spentTotal-total)}</span> de los <span class="nw">${money(total)}</span> planificados.`:`de <span class="nw">${money(total)}</span> planificados.`} La parte llena de cada color es lo gastado de ese presupuesto; el borde rojizo marca los que se pasaron.</p></div></div><div class="pie-legend">${data.map(b=>{const spent=spentBy.get(b.id)||0,frac=Math.min(1,spent/b.limit),over=spent>b.limit;return `<button data-action="jump-budget" data-id="${b.id}"><span class="legend-dot" style="background:${categoryColor(b.category)}"></span><span>${esc(b.category)}</span><b>${money(spent)}<small>de ${money(b.limit)} · ${percentText(spent/b.limit*100)}</small></b><span class="legend-bar"><i class="${over?'over':''}" style="width:${(frac*100).toFixed(1)}%"></i></span></button>`;}).join('')}</div>`;
  };
  /* en pantallas táctiles no se abre el teclado solo al abrir la hoja: la hoja se ve entera primero */
  const formBeforeTouch=form;form=function(html,onSave,button){formBeforeTouch(html,onSave,button);if(matchMedia('(pointer:coarse)').matches)setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#form'))a.blur();},0);};
@@ -2099,5 +2137,23 @@ function parseEmailForTransaction(subject, body, from) {
  // sync automático al abrir (como el botón de Inicio de la app anterior): si hay token y la última fue hace más de 6 h
  setTimeout(async()=>{if(!token)return;if(!(await validateToken()))return;const last=Date.parse(em().lastSync||0)||0;if(Date.now()-last>6*3600*1000)syncEmails(true);},5000);
  window.moneiEmail={sync:syncEmails,parse:parseEmailForTransaction,guess:guessCategory,state:em};
+})();
+</script><script>
+/* ajuste.js (nov-2026): los montos nunca parten "RD$" del número; si no caben, bajan un paso de la escala (24 → 18 → 16 → 14). */
+'use strict';
+(()=>{
+ const SEL='.allowance-numbers strong,.pie-description strong,.daily-chart-summary strong,.budget-detail-amount strong,.plan-summary strong';
+ function fitAmounts(){
+  const els=document.querySelectorAll(SEL);if(!els.length)return;
+  for(const el of els)el.removeAttribute('data-fit');
+  for(const step of ['18','16','14']){const tight=[...els].filter(el=>el.scrollWidth>el.clientWidth+1);if(!tight.length)break;
+   /* las tarjetas hermanas bajan juntas para que dos montos vecinos no queden de tamaños distintos */
+   const groups=new Set(tight.map(el=>el.closest('.allowances,.people-allowance-list')||el));
+   for(const el of els)if(groups.has(el.closest('.allowances,.people-allowance-list')||el))el.setAttribute('data-fit',step);}
+ }
+ const renderBeforeFit=render;render=function(){renderBeforeFit();fitAmounts();};
+ addEventListener('resize',()=>requestAnimationFrame(fitAmounts));
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAmounts);
+ window.moneiFit=fitAmounts;fitAmounts();
 })();
 </script></body></html>
