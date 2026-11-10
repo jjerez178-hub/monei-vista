@@ -1561,8 +1561,6 @@ if(location.protocol==='file:'){
 
  /* --- estado en la nube (public.vista_state) --- */
  const stateSnapshot=()=>({v:1,savedAt:Date.now(),transactions,budgets,recurring,accounts,categories:[...categories],customCategories:[...customCategories],archivedExpenseTypes:[...archivedExpenseTypes],incomeTypes:[...incomeTypes],archivedIncomeTypes:[...archivedIncomeTypes],people:people.map(p=>({id:p.id,name:p.name})),personalLimits,typeBudgetMap:window.moneiTypeBudget.map,extra:window.moneiExtra||{}});
- /* firma del contenido sin la marca de hora: sirve para saber si hay algo nuevo que subir */
- const contentSig=snap=>JSON.stringify({...snap,savedAt:0});
  function applyCloud(st){
   transactions=st.transactions||[];budgets=st.budgets||[];recurring=st.recurring||[];
   accounts.splice(0,accounts.length,...(st.accounts||[]));
@@ -1576,20 +1574,135 @@ if(location.protocol==='file:'){
   const map=window.moneiTypeBudget.map;Object.keys(map).forEach(k=>delete map[k]);Object.assign(map,st.typeBudgetMap||{});window.moneiExtra=Object.assign(window.moneiExtra||{},st.extra||{});
   if(!categories.includes(selectedCategory))selectedCategory=categories[0];
  }
- async function cloudSave(){if(!session||!cloudLoaded)return;const snap=stateSnapshot();const j=contentSig(snap);if(j===lastCloudJson)return;try{const body=JSON.stringify({user_id:uid(),data:snap});const r=await api('vista_state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body,keepalive:body.length<60000});if(r.ok){lastCloudJson=j;syncInfo='Sincronizado '+new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'});setSync('ok');}else{syncInfo='Sin sincronizar: se guardó en este dispositivo';setSync('error');}}catch(e){syncInfo='Sin conexión: se guardó en este dispositivo';setSync('error');}}
- const scheduleSave=()=>{if(!session)return;clearTimeout(saveTimer);saveTimer=setTimeout(cloudSave,1200);};
- async function cloudLoad(){
-  const r=await api('vista_state?user_id=eq.'+uid()+'&select=data,updated_at');
-  if(!r.ok)throw Error('vista_state HTTP '+r.status);
-  const rows=await r.json();
-  if(rows.length&&rows[0].data&&Array.isArray(rows[0].data.transactions)){applyCloud(rows[0].data);lastCloudJson=contentSig(stateSnapshot());cloudLoaded=true;syncInfo='Sincronizado';render();return 'cloud';}
-  const r2=await api('user_state?user_id=eq.'+uid()+'&select=data&order=updated_at.desc&limit=1');
-  const old=r2.ok?await r2.json():[];
-  cloudLoaded=true;
-  if(old.length&&old[0].data){const n=importClasica(old[0].data);render();await cloudSave();toast('Importados '+n.txns+' movimientos y '+n.budgets+' presupuestos de tu app anterior.');return 'imported';}
-  await cloudSave();return 'empty';
+ /* --- sincronización segura para dos teléfonos (nov-2026) ---
+    Regla: nunca se descarta lo local que no se subió y nunca se pisa a ciegas una nube más nueva.
+    · base  = último contenido que este dispositivo sabe que estaba igual en la nube (localStorage, sobrevive a cerrar la app).
+    · rev   = versión de la nube que corresponde a esa base (va dentro del blob; la tabla no cambia).
+    · "sucio" = el contenido local difiere de la base. No es una bandera aparte: se deduce, así que no se puede perder.
+    Subir es un UPDATE condicionado a que la nube siga en esa rev. Si otro dispositivo escribió, se trae la nube,
+    se mezcla registro por registro (alta / edición / borrado contra la base) y se vuelve a intentar. */
+ const META_KEY='monei-sync-v1',BASE_KEY='monei-sync-base-v1',KEYED=['transactions','budgets','recurring','accounts'],SETS=['categories','customCategories','archivedExpenseTypes','incomeTypes','archivedIncomeTypes'];
+ /* contenido comparable: sin marcas de sincronización y solo con las dos personas reales (la lista en memoria gana y pierde entradas auxiliares durante el arranque) */
+ const contentOf=snap=>{const {savedAt,rev,stamps,...rest}=snap;if(Array.isArray(rest.people))rest.people=rest.people.filter(p=>p&&(p.id==='me'||p.id==='partner'));return rest;};
+ const localJson=()=>JSON.stringify(contentOf(stateSnapshot()));
+ const canon=v=>v===undefined?'~':JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,key)=>{o[key]=x[key];return o;},{}):x);
+ const revOf=d=>d.rev?String(d.rev):'t'+(d.savedAt||0);
+ let meta=(()=>{try{return JSON.parse(localStorage.getItem(META_KEY)||'null')||{};}catch{return {};}})();
+ let baseJson=(()=>{try{return localStorage.getItem(BASE_KEY);}catch{return null;}})();
+ let seenJson=null,prevRecs=null,syncing=null,again=false,wantPull=false,lastPull=0;
+ const saveMeta=()=>{try{const limit=Date.now()-90*864e5,st=meta.stamps||{};for(const k of Object.keys(st))if(st[k]<limit)delete st[k];localStorage.setItem(META_KEY,JSON.stringify(meta));}catch{}};
+ const haveBase=()=>baseJson!==null&&!!meta.rev&&meta.uid===uid();
+ const recMap=content=>{const m=new Map();for(const col of KEYED)for(const r of (content[col]||[]))if(r&&r.id!=null)m.set(col+':'+r.id,JSON.stringify(r));return m;};
+ /* lo que hay ahora en pantalla pasa a ser "lo visto": sirve para fechar solo las ediciones hechas en este dispositivo */
+ function markSeen(){const c=contentOf(stateSnapshot());seenJson=JSON.stringify(c);prevRecs=recMap(c);}
+ function noteLocalChange(lj){
+  const cur=recMap(JSON.parse(lj)),now=Date.now();meta.stamps=meta.stamps||{};
+  if(prevRecs){for(const [k,j] of cur)if(prevRecs.get(k)!==j)meta.stamps[k]=now;for(const k of prevRecs.keys())if(!cur.has(k))meta.stamps[k]=now;}
+  prevRecs=cur;seenJson=lj;meta.dirtyAt=now;saveMeta();
  }
- window.moneiCloud={get session(){return session;},get state(){return syncState;},get pending(){return !!session&&cloudLoaded&&contentSig(stateSnapshot())!==lastCloudJson;},retry:()=>cloudLoaded?cloudSave():boot(),load:cloudLoad,save:cloudSave,importClasica};
+ function setBase(json,rev){baseJson=json;meta.rev=rev;meta.uid=uid();try{localStorage.setItem(BASE_KEY,json);}catch{}saveMeta();}
+
+ /* mezcla de tres vías. base puede ser null (dispositivo que nunca sincronizó): entonces es una unión que no pierde nada. */
+ function mergeStates(base,local,cloud,t){
+  let fromCloud=0,fromLocal=0;const out={...cloud,...local};
+  const newerLocal=key=>(t.localStamps[key]||t.localAt||0)>(t.cloudStamps[key]||t.cloudAt||0);
+  const pick3=(b,l,c,key)=>{const cl=canon(l),cc=canon(c);if(cl===cc)return l;const cb=canon(b);if(b!==undefined&&cb===cl){fromCloud++;return c;}if(b!==undefined&&cb===cc){fromLocal++;return l;}if(b===undefined&&l===undefined){fromCloud++;return c;}if(b===undefined&&c===undefined){fromLocal++;return l;}if(newerLocal(key)){fromLocal++;return l;}fromCloud++;return c;};
+  for(const col of KEYED){
+   const L=local[col]||[],C=cloud[col]||[];
+   if(![...L,...C].every(r=>r&&r.id!=null)){out[col]=pick3(base?base[col]:undefined,L,C,col)||[];continue;}
+   const B=new Map(((base&&base[col])||[]).map(r=>[String(r.id),r])),Lm=new Map(L.map(r=>[String(r.id),r])),Cm=new Map(C.map(r=>[String(r.id),r])),res=[];
+   for(const r of L){const id=String(r.id),b=B.get(id),c=Cm.get(id);
+    if(c===undefined){if(b===undefined||canon(r)!==canon(b)){res.push(r);fromLocal++;}else fromCloud++;continue;}   /* alta local, o editado aquí aunque allá se borró: se conserva; borrado allá sin tocar aquí: se va */
+    const lr=canon(r),cr=canon(c);
+    if(lr===cr)res.push(r);
+    else if(b!==undefined&&canon(b)===lr){res.push(c);fromCloud++;}
+    else if(b!==undefined&&canon(b)===cr){res.push(r);fromLocal++;}
+    else if(newerLocal(col+':'+id)){res.push(r);fromLocal++;}else{res.push(c);fromCloud++;}                         /* editado en los dos: gana la edición más reciente */
+   }
+   for(const c of C){const id=String(c.id);if(Lm.has(id))continue;const b=B.get(id);
+    if(b===undefined||canon(c)!==canon(b)){res.push(c);fromCloud++;}else fromLocal++;                               /* alta en la nube, o editado allá; borrado aquí: no resucita */
+   }
+   out[col]=res;
+  }
+  for(const k of SETS){const b=(base&&base[k])||[],l=local[k]||[],c=cloud[k]||[],bs=new Set(b),ls=new Set(l),cs=new Set(c);
+   const res=l.filter(x=>cs.has(x)||!bs.has(x));for(const x of c)if(!ls.has(x)&&!bs.has(x))res.push(x);
+   if(res.length!==l.length)fromCloud++;if(res.length!==c.length||res.some(x=>!cs.has(x)))fromLocal++;
+   out[k]=res.length?res:(l.length?l:c);}
+  const mergeMap=(b,l,c,path,depth)=>{b=b||{};l=l||{};c=c||{};const res={};for(const k of new Set([...Object.keys(l),...Object.keys(c)])){const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+    const v=depth>1&&[b[k],l[k],c[k]].every(x=>x===undefined||isObj(x))?mergeMap(b[k],l[k],c[k],path+'.'+k,depth-1):pick3(b[k],l[k],c[k],path+'.'+k);if(v!==undefined)res[k]=v;}return res;};
+  out.personalLimits=mergeMap(base&&base.personalLimits,local.personalLimits,cloud.personalLimits,'limits',2);
+  out.typeBudgetMap=mergeMap(base&&base.typeBudgetMap,local.typeBudgetMap,cloud.typeBudgetMap,'typeMap',1);
+  out.extra=mergeMap(base&&base.extra,local.extra,cloud.extra,'extra',1);
+  const byId=a=>Object.fromEntries((a||[]).map(p=>[p.id,p.name]));const names=mergeMap(base&&byId(base.people),byId(local.people),byId(cloud.people),'people',1);
+  out.people=(local.people||[]).map(p=>({id:p.id,name:names[p.id]||p.name}));
+  const stamps={...t.cloudStamps};for(const k of Object.keys(t.localStamps))stamps[k]=Math.max(stamps[k]||0,t.localStamps[k]);
+  return {state:out,stamps,fromCloud,fromLocal};
+ }
+
+ async function headRev(){const r=await api('vista_state?user_id=eq.'+uid()+'&select=rev:data->>rev,saved:data->>savedAt');if(!r.ok)throw Error('vista_state HTTP '+r.status);const rows=await r.json();if(!rows.length)return null;return rows[0].rev?String(rows[0].rev):'t'+(rows[0].saved||0);}
+ async function fetchCloud(){const r=await api('vista_state?user_id=eq.'+uid()+'&select=data,updated_at');if(!r.ok)throw Error('vista_state HTTP '+r.status);const rows=await r.json();if(!rows.length||!rows[0].data||!Array.isArray(rows[0].data.transactions))return null;return {data:rows[0].data,rev:revOf(rows[0].data)};}
+ /* sube solo si la nube sigue en expectRev (null = todavía no hay fila). Devuelve la rev nueva, o null si otro dispositivo escribió antes. */
+ async function pushCloud(snap,expectRev,keepalive){
+  const rev=crypto.randomUUID(),data={...snap,rev,stamps:meta.stamps||{}};let r;
+  if(expectRev===null){const body=JSON.stringify({user_id:uid(),data});r=await api('vista_state?select=user_id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=representation'},body,keepalive:!!keepalive&&body.length<60000});}
+  else{const cond=expectRev==='t0'?'data->>rev=is.null&data->>savedAt=is.null':expectRev[0]==='t'&&/^t\d+$/.test(expectRev)?'data->>rev=is.null&data->>savedAt=eq.'+expectRev.slice(1):'data->>rev=eq.'+encodeURIComponent(expectRev);
+   const body=JSON.stringify({data});r=await api('vista_state?user_id=eq.'+uid()+'&'+cond+'&select=user_id',{method:'PATCH',headers:{Prefer:'return=representation'},body,keepalive:!!keepalive&&body.length<60000});}
+  if(!r.ok)throw Error('vista_state HTTP '+r.status);
+  const rows=await r.json();return Array.isArray(rows)&&rows.length?rev:null;
+ }
+ function adoptCloud(cloud){applyCloud(cloud.data);meta.stamps={...(cloud.data.stamps||{})};meta.dirtyAt=0;markSeen();setBase(seenJson,cloud.rev);render();}
+ async function syncOnce(pull,keepalive){
+  for(let attempt=0;attempt<5;attempt++){
+   const snap=stateSnapshot(),lj=JSON.stringify(contentOf(snap));
+   if(!pull&&haveBase()){
+    if(lj===baseJson)return 'clean';
+    const rev=await pushCloud(snap,meta.rev,keepalive);                       /* (a) local con cambios, nube igual: sube */
+    if(rev){setBase(lj,rev);return 'pushed';}
+    pull=true;continue;                                                       /* la nube cambió: traer y mezclar */
+   }
+   if(haveBase()){const h=await headRev();lastPull=Date.now();if(h===meta.rev){if(lj===baseJson)return 'clean';pull=false;continue;}}
+   const cloud=await fetchCloud();lastPull=Date.now();
+   if(!cloud){                                                                /* cuenta sin estado todavía */
+    if(!haveBase()&&!transactions.length&&!budgets.length){const r2=await api('user_state?user_id=eq.'+uid()+'&select=data&order=updated_at.desc&limit=1');const old=r2.ok?await r2.json():[];
+     if(old.length&&old[0].data){const n=importClasica(old[0].data);markSeen();render();toast('Importados '+n.txns+' movimientos y '+n.budgets+' presupuestos de tu app anterior.');continue;}}
+    const rev=await pushCloud(snap,null,keepalive);if(rev){setBase(lj,rev);return 'created';}
+    pull=true;continue;
+   }
+   if(haveBase()&&cloud.rev===meta.rev){if(lj===baseJson)return 'clean';pull=false;continue;}
+   if(haveBase()&&lj===baseJson){adoptCloud(cloud);return 'cloud';}           /* (b) local limpio, nube más nueva: se aplica la nube */
+   if(!haveBase()&&((meta.uid&&meta.uid!==uid())||(!transactions.length&&!budgets.length))){adoptCloud(cloud);return 'cloud';}   /* otra cuenta en este dispositivo, o dispositivo vacío */
+   if(canon(JSON.parse(lj))===canon(contentOf(cloud.data))){meta.stamps={...(cloud.data.stamps||{}),...(meta.stamps||{})};setBase(lj,cloud.rev);return 'clean';}   /* mismo contenido en los dos lados: nada que subir */
+   const base=haveBase()?JSON.parse(baseJson):null;                          /* (c) cambios en los dos lados: mezcla por registro */
+   const m=mergeStates(base,JSON.parse(lj),contentOf(cloud.data),{localStamps:meta.stamps||{},cloudStamps:cloud.data.stamps||{},localAt:meta.dirtyAt||0,cloudAt:cloud.data.savedAt||0});
+   applyCloud(m.state);meta.stamps=m.stamps;markSeen();render();
+   const merged=stateSnapshot(),mj=JSON.stringify(contentOf(merged));
+   const rev=await pushCloud(merged,cloud.rev,keepalive);
+   if(rev){setBase(mj,rev);if(m.fromCloud&&m.fromLocal)toast('Se juntaron cambios de dos dispositivos.');return 'merged';}
+   pull=true;                                                                 /* volvió a cambiar mientras tanto: otra vuelta */
+  }
+  throw Error('La nube cambió demasiadas veces seguidas');
+ }
+ /* una sola sincronización a la vez; si llega otra petición mientras tanto, se repite al terminar */
+ function sync(pull,keepalive){
+  if(!session)return Promise.resolve('sin sesión');
+  if(syncing){again=true;wantPull=wantPull||!!pull;return syncing;}
+  if(seenJson===null)markSeen();
+  syncing=(async()=>{try{const how=await syncOnce(!!pull||!cloudLoaded,keepalive);cloudLoaded=true;syncInfo='Sincronizado '+new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'});setSync('ok');return how;}
+   catch(e){console.warn(e);syncInfo=navigator.onLine===false?'Sin conexión: se guardó en este dispositivo':'Sin sincronizar: se guardó en este dispositivo';setSync('error');return 'error';}
+   finally{syncing=null;if(again){again=false;const p=wantPull;wantPull=false;if(p)sync(true);else scheduleSave();}}})();
+  return syncing;
+ }
+ const cloudSave=()=>sync(false),cloudLoad=()=>sync(true);
+ const isPending=()=>!!session&&(!haveBase()||localJson()!==baseJson);
+ function scheduleSave(){
+  if(!session)return;const lj=localJson();
+  if(seenJson===null)markSeen();else if(lj!==seenJson)noteLocalChange(lj);
+  if(cloudLoaded&&haveBase()&&lj===baseJson)return;                           /* nada nuevo: ni una petición */
+  clearTimeout(saveTimer);saveTimer=setTimeout(()=>sync(false),1200);
+ }
+ addEventListener('online',()=>{if(session)sync(true);});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&session&&Date.now()-lastPull>20000)sync(true);});
+ window.moneiCloud={get session(){return session;},get state(){return syncState;},get pending(){return isPending();},retry:()=>session?sync(true):boot(),load:cloudLoad,save:cloudSave,importClasica,merge:mergeStates};
 
  /* --- sesión --- */
  async function finishHash(){let raw=null;try{raw=sessionStorage.getItem('sb-hash');sessionStorage.removeItem('sb-hash');}catch{}if(!raw)return false;const p=new URLSearchParams(raw);const t=p.get('access_token');if(!t)return false;const r=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+t}});if(!r.ok)return false;const user=await r.json();session={access_token:t,refresh_token:p.get('refresh_token'),user};writeSession(session);return true;}
@@ -1609,19 +1722,19 @@ if(location.protocol==='file:'){
   $('#login-skip').onclick=()=>{try{localStorage.setItem('monei-skip-login','1');}catch{}sheetSaved=true;closeSheet();};
  }
  function paintAccount(){const av=document.querySelector('.top .avatar');if(!av)return;const e=session?.user?.email||'';av.textContent=e?e.slice(0,2).toUpperCase():'JJ';av.title=e||'';}
- async function boot(){try{if(!(await ensureSession())){let skip=false;try{skip=localStorage.getItem('monei-skip-login')==='1';}catch{}if(!skip)loginSheet();return;}try{localStorage.removeItem('monei-skip-login');}catch{}paintAccount();await cloudLoad();setSync('ok');}catch(e){console.warn(e);syncInfo='No se pudo cargar de tu cuenta';setSync('error');}}
+ async function boot(){try{if(!(await ensureSession())){let skip=false;try{skip=localStorage.getItem('monei-skip-login')==='1';}catch{}if(!skip)loginSheet();return;}try{localStorage.removeItem('monei-skip-login');}catch{}paintAccount();await sync(true);}catch(e){console.warn(e);syncInfo='No se pudo cargar de tu cuenta';setSync('error');}}
 
  /* ajustes: cuenta, sincronización, reimportar */
  const settingsBeforeCloud=views.settings;
  views.settings=()=>settingsBeforeCloud().replace('<div class="muted-box">',`<h2 class="settings-h2">Tu cuenta</h2><div class="rows settings-rows">${session?`<div class="row"><span class="row-main"><b>${esc(session.user?.email||'Sesión activa')}</b><span class="sub">${esc(syncInfo||'Conectado')}</span></span></div><button class="row settings-row" data-action="cloud-reimport"><span class="row-main"><b>Volver a importar de la app anterior</b><span class="sub">Reemplaza movimientos y presupuestos con los de tu Monei anterior</span></span>${icon('arrow')}</button><button class="row settings-row" data-action="cloud-logout"><span class="row-main"><b>Cerrar sesión</b><span class="sub">Los datos quedan en tu cuenta</span></span>${icon('close')}</button>`:`<button class="row settings-row" data-action="cloud-login"><span class="row-main"><b>Entrar con tu cuenta</b><span class="sub">Carga tus movimientos y guarda en la nube</span></span>${icon('arrow')}</button>`}</div><div class="muted-box">`)
   .replace('Tus cambios se guardan en este dispositivo (sin cuenta ni nube). Restablecer borra lo tuyo y vuelve a los datos de ejemplo.',session?'Tus cambios se guardan en tu cuenta y en este dispositivo.':'Sin sesión: los cambios se guardan solo en este dispositivo.');
  actions['cloud-login']=()=>loginSheet();
- actions['cloud-logout']=()=>{if(!confirm('¿Cerrar sesión en este dispositivo?'))return;try{localStorage.removeItem('sb-s');sessionStorage.removeItem('sb-s');localStorage.removeItem('monei-state-v2');}catch{}location.reload();};
+ actions['cloud-logout']=()=>{if(!confirm('¿Cerrar sesión en este dispositivo?'))return;try{localStorage.removeItem('sb-s');sessionStorage.removeItem('sb-s');localStorage.removeItem('monei-state-v2');localStorage.removeItem(META_KEY);localStorage.removeItem(BASE_KEY);}catch{}location.reload();};
  actions['cloud-reimport']=async()=>{if(!session)return;if(!confirm('Se reemplazan los movimientos y presupuestos de aquí con los de tu Monei anterior. ¿Continuar?'))return;try{const r=await api('user_state?user_id=eq.'+uid()+'&select=data&order=updated_at.desc&limit=1');const old=r.ok?await r.json():[];if(!old.length)throw Error('No hay datos en la app anterior.');const n=importClasica(old[0].data);render();await cloudSave();toast('Importados '+n.txns+' movimientos y '+n.budgets+' presupuestos.');}catch(e){toast('No se pudo importar. Revisa tu conexión y vuelve a intentarlo.');}};
 
  const renderBeforeCloud=render;
  render=function(){renderBeforeCloud();scheduleSave();};
- addEventListener('pagehide',()=>{if(session&&cloudLoaded)cloudSave();});
+ addEventListener('pagehide',()=>{clearTimeout(saveTimer);if(session&&isPending())sync(false,true);});
  boot();
 })();
 </script><script>
