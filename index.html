@@ -743,6 +743,8 @@ html.no-popover #quick-menu.pf-open{opacity:1;transform:none}
 
 /* boot gate (nov-2026) */
 html.booting .app{visibility:hidden}
+/* nov-2026 · el placeholder usaba el gris del navegador (#757575: 2.4-3.1:1 en Noche); ahora sigue al token --muted del ambiente (el monto grande, 32-40 px, ya cumple 3:1 y se queda igual) */
+input:not(.amount-input)::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 </style></head><body><script>
 /* boot gate (nov-2026): las capas de script de abajo re-visten el shell una tras otra (barra -> cápsula, tema claro -> Noche,
    mes vacío -> datos). Se oculta .app hasta que todas corrieron para no pintar estados intermedios; el fondo ya es el del ambiente. */
