@@ -1379,7 +1379,7 @@ if(location.protocol==='file:'){
 
  /* --- estado en el dispositivo --- */
  const snapshot=()=>({v:1,savedAt:Date.now(),transactions,budgets,recurring,accounts,categories:[...categories],customCategories:[...customCategories],archivedExpenseTypes:[...archivedExpenseTypes],incomeTypes:[...incomeTypes],archivedIncomeTypes:[...archivedIncomeTypes],people:people.map(p=>({id:p.id,name:p.name})),personalLimits,typeBudgetMap,extra:window.moneiExtra||{}});
- function saveState(){if(resetting)return;try{const j=JSON.stringify(snapshot());if(j!==lastSaved){localStorage.setItem(STATE_KEY,j);lastSaved=j;}}catch(e){console.warn('No se pudo guardar el estado',e);}}
+ function saveState(){if(resetting)return;try{const snap=snapshot(),sig=JSON.stringify({...snap,savedAt:0});if(sig!==lastSaved){localStorage.setItem(STATE_KEY,JSON.stringify(snap));lastSaved=sig;}}catch(e){console.warn('No se pudo guardar el estado',e);}}
  function loadState(){let st;try{st=JSON.parse(localStorage.getItem(STATE_KEY));}catch{return false;}if(!st||st.v!==1||!Array.isArray(st.transactions)||!Array.isArray(st.budgets))return false;
   transactions=st.transactions;budgets=st.budgets;if(Array.isArray(st.recurring))recurring=st.recurring;
   if(Array.isArray(st.accounts)&&st.accounts.length)accounts.splice(0,accounts.length,...st.accounts);
@@ -1513,6 +1513,8 @@ if(location.protocol==='file:'){
 
  /* --- estado en la nube (public.vista_state) --- */
  const stateSnapshot=()=>({v:1,savedAt:Date.now(),transactions,budgets,recurring,accounts,categories:[...categories],customCategories:[...customCategories],archivedExpenseTypes:[...archivedExpenseTypes],incomeTypes:[...incomeTypes],archivedIncomeTypes:[...archivedIncomeTypes],people:people.map(p=>({id:p.id,name:p.name})),personalLimits,typeBudgetMap:window.moneiTypeBudget.map,extra:window.moneiExtra||{}});
+ /* firma del contenido sin la marca de hora: sirve para saber si hay algo nuevo que subir */
+ const contentSig=snap=>JSON.stringify({...snap,savedAt:0});
  function applyCloud(st){
   transactions=st.transactions||[];budgets=st.budgets||[];recurring=st.recurring||[];
   accounts.splice(0,accounts.length,...(st.accounts||[]));
@@ -1526,13 +1528,13 @@ if(location.protocol==='file:'){
   const map=window.moneiTypeBudget.map;Object.keys(map).forEach(k=>delete map[k]);Object.assign(map,st.typeBudgetMap||{});window.moneiExtra=Object.assign(window.moneiExtra||{},st.extra||{});
   if(!categories.includes(selectedCategory))selectedCategory=categories[0];
  }
- async function cloudSave(){if(!session||!cloudLoaded)return;const snap=stateSnapshot();const j=JSON.stringify(snap);if(j===lastCloudJson)return;try{const body=JSON.stringify({user_id:uid(),data:snap});const r=await api('vista_state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body,keepalive:body.length<60000});if(r.ok){lastCloudJson=j;syncInfo='Sincronizado '+new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'});}else{syncInfo='Sin sincronizar (HTTP '+r.status+')';}}catch(e){syncInfo='Sin conexión: se guardó en el dispositivo';}}
+ async function cloudSave(){if(!session||!cloudLoaded)return;const snap=stateSnapshot();const j=contentSig(snap);if(j===lastCloudJson)return;try{const body=JSON.stringify({user_id:uid(),data:snap});const r=await api('vista_state',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body,keepalive:body.length<60000});if(r.ok){lastCloudJson=j;syncInfo='Sincronizado '+new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'});}else{syncInfo='Sin sincronizar (HTTP '+r.status+')';}}catch(e){syncInfo='Sin conexión: se guardó en el dispositivo';}}
  const scheduleSave=()=>{if(!session)return;clearTimeout(saveTimer);saveTimer=setTimeout(cloudSave,1200);};
  async function cloudLoad(){
   const r=await api('vista_state?user_id=eq.'+uid()+'&select=data,updated_at');
   if(!r.ok)throw Error('vista_state HTTP '+r.status);
   const rows=await r.json();
-  if(rows.length&&rows[0].data&&Array.isArray(rows[0].data.transactions)){applyCloud(rows[0].data);lastCloudJson=JSON.stringify(stateSnapshot());cloudLoaded=true;syncInfo='Sincronizado';render();return 'cloud';}
+  if(rows.length&&rows[0].data&&Array.isArray(rows[0].data.transactions)){applyCloud(rows[0].data);lastCloudJson=contentSig(stateSnapshot());cloudLoaded=true;syncInfo='Sincronizado';render();return 'cloud';}
   const r2=await api('user_state?user_id=eq.'+uid()+'&select=data&order=updated_at.desc&limit=1');
   const old=r2.ok?await r2.json():[];
   cloudLoaded=true;
