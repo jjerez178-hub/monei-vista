@@ -967,6 +967,122 @@ details.v2-budget>summary>.ico{box-sizing:border-box;width:30px;height:44px;padd
 .v2-entry .form-actions{display:block}
 .v2-entry .form-actions .primary{display:block;width:100%;min-height:52px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .v2-entry .form-actions .primary:disabled{opacity:.45}
+/* Horizon · shared surfaces, three existing palettes */
+.vista2 .app,.vista2 dialog{--sun:#f3ab82;--ridge:#81a890;--water:#457664;--fill:#376954;--hero:#e0ecdf;--muted:#52645c;--line:#dae3da;--soft:#eaf0e8;--bg:#f6f8f3;--text:#182f28}
+.vista2 [data-theme=terracota]:is(.app,dialog){--sun:#efa56a;--ridge:#c97f5b;--water:#894d42;--fill:#96492e;--hero:#f8e4d5;--muted:#71584c;--line:#e7dbd1;--soft:#f6ede5;--bg:#fcf7f1;--text:#392a25}
+.vista2 [data-theme=noche]:is(.app,dialog){--sun:#ffe2a8;--ridge:#607c96;--water:#152b41;--fill:#a4d9c5;--hero:#253d4b;--muted:#bdcbd4;--line:#344953;--soft:#293c48;--bg:#101e27;--surface:#1b2d38;--text:#eff9f6}
+.vista2 .wordmark{gap:8px}
+.vista2 .wordmark:before{content:"";width:30px;height:30px;display:block;border-radius:50%;background:radial-gradient(ellipse 80% 58% at 22% 104%,var(--water) 97%,transparent 100%),radial-gradient(ellipse 74% 65% at 102% 98%,var(--ridge) 97%,transparent 100%),radial-gradient(circle at 57% 36%,var(--sun) 22%,var(--hero) 24%)}
+.vista2 .v2-home{max-width:none;display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr)}
+.vista2 .v2-plate{position:relative;overflow:hidden;isolation:isolate;padding:24px;border:1px solid color-mix(in srgb,var(--fill) 10%,transparent)}
+.coast{position:absolute;top:0;right:0;width:44%;max-width:245px;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 50%),linear-gradient(#000 67%,transparent 99%);mask-composite:intersect}
+.v2-plate .v2-label{font-weight:650;color:var(--text);max-width:64%}
+.v2-plate .v2-big{font-size:clamp(36px,4vw,54px);letter-spacing:-.055em;margin:6px 0 22px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.v2-plate .v2-big.long-value{font-size:clamp(25px,3vw,39px)}
+.v2-plate:has(.long-value) .coast{opacity:.27}
+.v2-plate .v2-sub{font-size:14px;line-height:1.5}
+.v2-plate .v2-rail{border-color:color-mix(in srgb,var(--text) 15%,transparent);padding-top:12px;gap:5px}
+.v2-plate .v2-rail>*{min-height:30px}
+.v2-rail>* b{font-size:15px;font-weight:700}
+.v2-rail button span:after{content:" ↗"}
+.v2-home .v2-plate{display:flex;flex-direction:column}
+.v2-home .v2-bar{flex-shrink:0}
+.v2-plate .v2-outside{background:color-mix(in srgb,var(--surface) 66%,transparent);border-radius:14px}
+.v2-home .v2-section-head{margin:16px 2px 6px}
+.v2-home .v2-section-head h2,.flow-panel h2,.first-entry h2{font-size:19px;letter-spacing:-.035em;font-weight:700;margin:0}
+.vista2 .v2-card,.vista2 .v2-mesada,.vista2 .tools-main,.vista2 .journal-day-items{box-shadow:0 4px 14px #193e2705}
+.vista2 .v2-budget-list,.vista2 .v2-recent{padding-inline:20px}
+.vista2 .v2-budget-row{gap:8px;padding-block:16px}
+.vista2 .v2-budget-row .v2-bar{height:6px}
+.v2-budget-top .budget-name{display:flex;align-items:center;gap:9px;white-space:normal;overflow-wrap:anywhere}
+.budget-name .ico{width:18px;height:18px;flex:none}
+.v2-budget-row.is-over .v2-budget-left{text-decoration:underline;text-decoration-color:var(--over);text-decoration-thickness:2px;text-underline-offset:4px}
+.vista2 .v2-recent .row{min-height:71px}
+.vista2 .ledger-row .row-icon,.vista2 .tool-row .row-icon{background:var(--soft);border-radius:14px}
+.vista2 .ledger-row .money,.vista2 .v2-budget-left{font-variant-numeric:tabular-nums}
+.flow-panel,.first-entry{display:flex;flex-direction:column;padding:20px 24px 12px;gap:12px;margin-top:16px}
+.first-entry{justify-content:center;padding:24px}
+.first-entry button{display:flex;align-items:center;justify-content:center;gap:8px}
+.flow-panel header,.flow-panel footer,.flow-axis{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.flow-panel strong{display:block;font-size:28px;line-height:1.25;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.flow-panel p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.flow-switch{display:flex;padding:3px;background:var(--soft);border-radius:99px}
+.flow-switch button{min-height:36px;border-radius:99px;padding:0 14px;color:var(--muted);background:transparent;font-weight:600;font-size:13px}
+.flow-switch [aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 4px #0001}
+.flow-graph{width:100%;flex:1 0 106px;height:106px;max-height:170px}
+.flow-axis,.flow-panel footer{color:var(--muted);font-size:12px;font-weight:600;margin-top:-8px}
+.flow-panel footer{justify-content:start;gap:18px}
+.flow-panel footer span{display:flex;gap:6px;align-items:center;text-transform:capitalize}
+.flow-panel footer span:before{content:"";width:18px;border-top:3px solid var(--fill)}
+.flow-panel footer span+span:before{border-top:2px dashed var(--muted)}
+.flow-panel footer .link{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--text);font-size:13px}
+.flow-panel footer .ico{width:16px;height:16px}
+.vista2 :is(button,summary,select,input):focus-visible{outline:3px solid var(--fill);outline-offset:2px}
+.vista2 #sheet[open]:has(#login-form){height:auto;min-height:0;max-height:calc(var(--view-height) - 24px);margin:auto;width:min(450px,calc(100vw - 24px));border-radius:30px}
+#sheet:has(#login-form) .login-form{padding-bottom:8px}
+#sheet:has(#login-form) input{background:var(--bg);border-radius:14px;font-size:16px}
+#sheet:has(#login-form)::backdrop{backdrop-filter:blur(9px);background:#182d2b40}
+#login-skip{min-height:44px;align-self:center}
+@media(min-width:721px){
+ .vista2 .app:is([data-page=home],[data-page=plan]) .page-top{max-width:1164px;position:relative;z-index:1;margin-bottom:-72px;padding:20px 32px 8px;justify-content:flex-end;pointer-events:none}
+ .vista2 .app:is([data-page=home],[data-page=plan]) .page-top .month-picker{pointer-events:auto}
+ .vista2 .app:is([data-page=home],[data-page=plan]) #breadcrumb{display:none}
+ .vista2 .app:is([data-page=home],[data-page=plan]) .page-intro{margin:0 0 20px}
+ .vista2 .app:is([data-page=home],[data-page=plan]) .page-intro h1{line-height:44px}
+ .vista2 .v2-home{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:22px}
+ .flow-panel,.first-entry{margin:0}
+ .horizon-people,.vista-horizon>.v2-sync{grid-column:1/-1}
+ .vista2 .v2-plan{max-width:900px;margin-inline:auto}
+ .vista2 .v2-plan .coast{max-width:215px}
+}
+@media(max-width:940px){
+ .flow-panel,.vista2 .v2-plate{padding:18px}
+ .v2-plate .v2-big{font-size:clamp(30px,9vw,40px);margin-bottom:18px}
+ .v2-plate .v2-big.long-value{font-size:clamp(21px,6.5vw,30px)}
+ .coast{width:39%;max-width:185px}
+ .flow-panel h2{font-size:16px}
+ .flow-switch button{font-size:12px;padding:0 10px}
+ .vista2 .v2-budget-list,.vista2 .v2-recent{padding-inline:14px}
+ .flow-graph{height:84px;flex-basis:84px}
+ .flow-panel{padding-bottom:8px;gap:10px}
+ .v2-budget-top{flex-wrap:wrap;gap:4px 9px}
+}
+@media(max-width:720px){
+ .vista2 .v2-home .budget-stack{grid-row:2}
+ .vista2 .v2-home .flow-panel{grid-row:3;margin-top:22px}
+ .vista2 .v2-home .first-entry{grid-row:1;margin:0 0 14px}
+ .vista2 .v2-home:has(.first-entry) .budget-stack{grid-row:3}
+ .v2-plate .v2-sub{font-size:13px}
+}
+@media(hover:hover){.vista2 :is(.row,.v2-budget-row,.v2-rail button,.v2-mesada):hover{background-color:color-mix(in srgb,var(--fill) 7%,transparent)}}
+
+.ledger-totals{display:flex;gap:14px;flex-wrap:wrap;padding:16px 20px;background:var(--hero);border-radius:20px;color:var(--muted);font-size:13px;margin-bottom:12px}
+.ledger-totals span{flex:1 1 125px}
+.vista2 .v2-ledger>.ledger-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.vista2 #sheet[open]:has(#login-form){height:fit-content;max-height:min(580px,calc(var(--view-height) - 24px));grid-template-rows:auto auto minmax(0,auto) auto}
+.vista2 .v2-home:has(.first-entry) .budget-stack{grid-column:1/-1}
+.vista2 .flow-panel .flow-axis{font-variant-numeric:tabular-nums}
+.ledger-totals b{display:block;color:var(--text);font-size:clamp(16px,4.5vw,22px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;white-space:normal}
+.v2-ledger .ledger-row .link{min-height:38px;color:var(--text);font-size:13px}
+.v2-ledger .ledger-row .link[hidden]{display:none}
+.vista2 .v2-ledger .v2-filter-panel[hidden]{display:none}
+.v2-home .v2-rail button{min-height:40px}
+.v2-home .v2-rail{gap:0}
+.vista2 .v2-budget-top{align-items:center}
+@media(min-width:960px){
+ .vista2 .app[data-page=transactions] #content{display:grid;grid-template-columns:minmax(320px, .85fr) minmax(0,1.4fr);column-gap:32px;align-items:start}
+ .vista2 .app[data-page=transactions] #content>.page-intro{grid-column:1/-1}
+ .vista2 .app[data-page=transactions] .v2-ledger{grid-column:1;position:sticky;top:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:26px}
+ .vista2 .app[data-page=transactions] #transaction-list,.vista2 .app[data-page=transactions] .ledger-export{grid-column:2}
+ .vista2 .app[data-page=transactions] .ledger-totals{margin:0}
+}
+@media(max-width:365px){
+ .vista2 .app[data-page=transactions] .page-intro h1{font-size:21px}
+ .vista2 .app[data-page=transactions] .month-picker select{width:130px}
+ .vista2 .v2-plate{padding:16px}
+ .v2-plate .v2-rail b,.v2-outside b{font-size:13px}
+}
+
 </style></head><body><script>
 /* oauth hash (9-sep-2026): Supabase vuelve con #access_token=…; se guarda y se limpia antes de que el router lo lea */
 try{if(location.hash.indexOf('access_token=')>=0){sessionStorage.setItem('sb-hash',location.hash.slice(1));history.replaceState(null,'',location.pathname+'#home');}}catch(e){}
@@ -1326,7 +1442,7 @@ const renderBeforeFlow=render;
 render=function(){renderBeforeFlow();if(inspector.open)paintInspector();if($('#count'))$('#count').textContent=movementCountLabel();};
 const goBeforeFlow=go;
 go=function(next,push=true){if(next===route)return;if(inspector.open)closeInspector(true);closeQuick();goBeforeFlow(next,push);};
-actions['show-income']=()=>{filter='income';movementPerson='all';go('transactions');};actions['show-expenses']=()=>{filter='expense';movementPerson='all';go('transactions');};
+actions['show-income']=()=>{query='';filter='income';movementPerson='all';go('transactions');};actions['show-expenses']=()=>{query='';filter='expense';movementPerson='all';go('transactions');};
 
 function closeQuick(){if(quickMenu.matches(':popover-open'))quickMenu.hidePopover();}
 function positionQuick(){const r=$('#add').getBoundingClientRect();quickMenu.style.right=Math.max(16,innerWidth-r.right)+'px';quickMenu.style.bottom=Math.max(16,innerHeight-r.top+14)+'px';}
@@ -1885,7 +2001,7 @@ if(location.protocol==='file:'){
   return true;
  }
  function loginSheet(error){
-  openSheet('Entrar a Monei',`<form class="login-form" id="login-form"><label for="l-email">Correo</label><input id="l-email" name="email" type="email" autocomplete="username" required inputmode="email"><label for="l-pass">Contraseña</label><input id="l-pass" name="password" type="password" autocomplete="current-password" required>${error?`<div class="login-error" role="alert">${esc(error)}</div>`:''}<button class="primary" type="submit">Entrar</button><button class="login-google" type="button" id="login-google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.8-.4-4H24v7.3h12.1c-.3 2-1.6 5-4.6 7l7 5.4c4.2-3.9 6.6-9.6 6.6-15.7z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.4l-7-5.4c-1.9 1.3-4.5 2.2-7.6 2.2-5.9 0-10.8-4-12.6-9.3l-7.3 5.6C7.6 41 15.2 46 24 46z"/><path fill="#FBBC05" d="M11.4 28.1c-.5-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1l-7.3-5.6C2.7 17.1 2 20.4 2 24s.7 6.9 2.1 9.7l7.3-5.6z"/><path fill="#EA4335" d="M24 10.6c3.3 0 5.6 1.4 6.9 2.6l6.2-6.1C33.5 3.7 29.3 2 24 2 15.2 2 7.6 7 4.1 14.3l7.3 5.6c1.8-5.3 6.7-9.3 12.6-9.3z"/></svg>Continuar con Google</button><p class="login-note">La misma cuenta de tu Monei anterior. Al entrar, tus movimientos y presupuestos se cargan aquí y todo lo nuevo se guarda en tu cuenta.</p><button class="link" type="button" id="login-skip">Seguir sin cuenta (solo este dispositivo)</button></form>`);
+  openSheet('Entrar a Monei',`<form class="login-form" id="login-form"><label for="l-email">Correo</label><input id="l-email" name="email" type="email" autocomplete="username" required inputmode="email"><label for="l-pass">Contraseña</label><input id="l-pass" name="password" type="password" autocomplete="current-password" required>${error?`<div class="login-error" role="alert">${esc(error)}</div>`:''}<button class="primary" type="submit">Entrar</button><button class="login-google" type="button" id="login-google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.8-.4-4H24v7.3h12.1c-.3 2-1.6 5-4.6 7l7 5.4c4.2-3.9 6.6-9.6 6.6-15.7z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.4l-7-5.4c-1.9 1.3-4.5 2.2-7.6 2.2-5.9 0-10.8-4-12.6-9.3l-7.3 5.6C7.6 41 15.2 46 24 46z"/><path fill="#FBBC05" d="M11.4 28.1c-.5-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1l-7.3-5.6C2.7 17.1 2 20.4 2 24s.7 6.9 2.1 9.7l7.3-5.6z"/><path fill="#EA4335" d="M24 10.6c3.3 0 5.6 1.4 6.9 2.6l6.2-6.1C33.5 3.7 29.3 2 24 2 15.2 2 7.6 7 4.1 14.3l7.3 5.6c1.8-5.3 6.7-9.3 12.6-9.3z"/></svg>Continuar con Google</button><p class="login-note">Entra para sincronizar tus movimientos y presupuestos entre dispositivos.</p><button class="link" type="button" id="login-skip">Seguir sin cuenta (solo este dispositivo)</button></form>`);
   $('#sheet').dataset.theme=resolveTheme();sheetBaseline=formSignature();
   $('#login-form').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('.primary');b.disabled=true;b.textContent='Entrando…';try{const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:authHeaders(),body:JSON.stringify({email:$('#l-email').value.trim(),password:$('#l-pass').value})});const d=await r.json();if(!d.access_token)throw Error(d.error_description||d.msg||d.message||'No se pudo entrar. Revisa el correo y la contraseña.');session={access_token:d.access_token,refresh_token:d.refresh_token,user:d.user};writeSession(session);sheetSaved=true;closeSheet();await boot();}catch(err){loginSheet(err.message);}};
   $('#login-google').onclick=()=>{try{localStorage.setItem('sb-remember','1');}catch{}location.href=SB_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname);};
@@ -2290,27 +2406,29 @@ function parseEmailForTransaction(subject, body, from) {
  function bar(fill,over,p,label){const fast=!over&&p.current&&p.day<p.days&&fill>p.frac+.005;return `<span class="v2-bar${over?' is-over':''}" role="img" aria-label="${esc(label)}"><span><i style="transform:translateX(${(fill*100-100).toFixed(2)}%)"></i>${fast?`<b style="left:${(p.frac*100).toFixed(2)}%;width:${((fill-p.frac)*100).toFixed(2)}%"></b>`:''}</span>${p.current&&p.day<p.days?`<u style="left:${(p.frac*100).toFixed(2)}%"></u>`:''}</span>`;}
  function budgetWords(s){return s.over?`Te pasaste ${nw(money(s.over))}`:s.limit?`Quedan ${nw(money(s.left))}`:`${nw(money(s.spent))} gastados`;}
  function budgetNote(s,p){if(s.over)return `${money(s.spent)} de ${money(s.limit)}`;if(!s.limit)return 'Sin monto asignado';return `${money(s.spent)} de ${money(s.limit)}${s.ahead?' · por encima del ritmo':''}`;}
- function budgetRow(s,p,tag='button',attrs=''){return `<${tag} class="v2-budget-row${s.over?' is-over':s.ahead?' is-ahead':''}" ${attrs}><span class="v2-budget-top"><b>${esc(s.b.category)}</b><span class="v2-budget-left">${budgetWords(s)}</span></span>${bar(s.fill,s.over>0,p,`${s.b.category}: ${money(s.spent)} de ${money(s.limit)}`)}<span class="v2-budget-note">${budgetNote(s,p)}</span></${tag}>`;}
+ function budgetRow(s,p,tag='button',attrs=''){return `<${tag} class="v2-budget-row${s.over?' is-over':s.ahead?' is-ahead':''}" ${attrs}><span class="v2-budget-top"><b class="budget-name">${icon(categoryIcon(s.b.category))}${esc(s.b.category)}</b><span class="v2-budget-left">${budgetWords(s)}</span></span>${bar(s.fill,s.over>0,p,`${s.b.category}: ${money(s.spent)} de ${money(s.limit)}`)}<span class="v2-budget-note">${budgetNote(s,p)}</span></${tag}>`;}
 
  /* placa principal: lo que queda del plan y el ritmo; sin plan, lo gastado frente al mes pasado al mismo día */
  function plate(sm,p,full){
   const planned=budgets.reduce((n,b)=>n+b.limit,0),inPlan=[...sm.by.values()].reduce((n,v)=>n+v,0),t=totals();
   let head,sub,barHtml='';
   if(planned>0){const left=planned-inPlan,over=left<0,expected=planned*p.frac,diff=expected?Math.round((inPlan-expected)/expected*100):0;
-   head=`<span class="v2-label">${over?'Te pasaste de lo planificado':p.past?'Te sobró de lo planificado':'Te queda de lo planificado'}</span><div class="v2-big${over?' is-over':''}">${bigMoney(left)}</div>`;
+   head=`<span class="v2-label">${over?'Te pasaste de lo planificado':p.past?'Te sobró de lo planificado':'Te queda de lo planificado'}</span><div class="v2-big${money(Math.abs(left)).length>12?" long-value":""}${over?' is-over':''}">${bigMoney(left)}</div>`;
    barHtml=bar(Math.min(1,inPlan/planned),over,p,`${money(inPlan)} de ${money(planned)} planificados`);
-   sub=!p.current?`${p.past?'Cerraste con':'Tienes'} ${nw(money(inPlan))} gastados de ${nw(money(planned))} planificados.`:over?`Ya pasaste lo planificado: llevas ${nw(money(inPlan))} de ${nw(money(planned))} al día ${p.day}.`:Math.abs(diff)<=5?`Vas al ritmo del mes: llevas ${nw(money(inPlan))} al día ${p.day} de ${nw(money(planned))} planificados.`:diff>0?`Vas más rápido que el mes: llevas ${nw(money(inPlan))} al día ${p.day}; al ritmo irían ${nw(money(Math.round(expected)))}.`:`Vas más lento que el mes: llevas ${nw(money(inPlan))} al día ${p.day}; al ritmo irían ${nw(money(Math.round(expected)))}.`;
+   const amount=nw(money(inPlan))+' de '+nw(money(planned));
+   const rhythm=over?'Límite superado':!p.current?'':Math.abs(diff)<=5?'Al ritmo del mes':nw(money(Math.abs(inPlan-Math.round(expected))))+(diff>0?' por encima':' por debajo')+' del ritmo al día '+p.day;
+   sub=amount+(rhythm?' · '+rhythm:'');
   }else{
    const prevMonth=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))(new Date(Number(month.slice(0,4)),Number(month.slice(5))-2,1)),cut=prevMonth+'-'+String(p.day||31).padStart(2,'0');
    const prev=transactions.filter(x=>x.type==='expense'&&x.date.startsWith(prevMonth)&&x.date<=cut).reduce((n,x)=>n+x.dop,0);
-   head=`<span class="v2-label">Gastado este mes</span><div class="v2-big">${bigMoney(sm.total)}</div>`;
+   head=`<span class="v2-label">Gastado este mes</span><div class="v2-big${money(sm.total).length>12?" long-value":""}">${bigMoney(sm.total)}</div>`;
    sub=prev?`El mes pasado, al día ${p.day||p.days}, llevabas ${nw(money(prev))}: ${sm.total>prev?`vas ${nw(money(sm.total-prev))} por encima`:sm.total<prev?`vas ${nw(money(prev-sm.total))} por debajo`:'vas igual'}.`:'Asigna un monto a tus presupuestos para saber cuánto te queda.';
   }
   const outside=planned>0&&sm.outside>0?`<button class="v2-outside" data-action="v2-outside"><span>Gastos sin presupuesto</span><b>${money(sm.outside)}</b>${icon('arrow')}</button>`:'';
-  const rail=`<div class="v2-rail"><div><span>Gastado en total</span><b>${money(sm.total)}</b></div><button data-action="show-income"><span>Ingresos</span><b>${money(t.income)}</b></button><div><span>Balance del mes</span><b>${money(t.available)}</b></div></div>`;
+  const rail=`<div class="v2-rail"><button data-action="show-expenses"><span>Gastado en total</span><b>${money(sm.total)}</b></button><button data-action="show-income"><span>Ingresos</span><b>${money(t.income)}</b></button><div><span>Balance del mes</span><b>${money(t.available)}</b></div></div>`;
   const emptyMonth=!currentTx().length?`<p class="v2-empty-line"><span>Aún no hay movimientos este mes.</span><button class="link" data-action="expense">Registrar el primero</button></p>`:'';
-  if(full==='compact')return `<section class="v2-plate v2-plate-compact">${head}${barHtml}<p class="v2-sub">${sub}</p></section>`;
-  return `<section class="v2-plate">${head}${barHtml}<p class="v2-sub">${sub}</p>${outside}${currentTx().length?rail:''}${emptyMonth}</section>`;
+  if(full==='compact')return `<section class="v2-plate v2-plate-compact">${coast()}${head}${barHtml}<p class="v2-sub">${sub}</p></section>`;
+  return `<section class="v2-plate">${coast()}${head}${barHtml}<p class="v2-sub">${sub}</p>${outside}${currentTx().length?rail:''}${!currentTx().length&&planned?emptyMonth:''}</section>`;
  }
  function mesadas(){return `<div class="v2-mesadas">${people.filter(x=>x.id==='me'||x.id==='partner').map(x=>{const s=personalStatus(x.id);return `<button class="v2-mesada" data-action="open-person" data-id="${x.id}"><span class="small-person" style="--person-surface:${x.id==='me'?'#dbe7dc':'#f2d9d2'}">${esc(x.name.slice(0,1))}</span><span class="v2-mesada-text"><b>${esc(x.name)}</b><small>${s.configured?(s.over?`Se pasó ${money(s.over)} de su mesada`:`Le quedan ${money(s.left)} de ${money(s.limit)}`):`${money(s.spent)} gastados · sin límite`}</small></span>${icon('arrow')}</button>`;}).join('')}</div>`;}
  const sectionHead=(title,route,label)=>`<div class="v2-section-head"><h2>${title}</h2>${route?`<button class="link" data-route="${route}">${label} ${icon('arrow')}</button>`:''}</div>`;
@@ -2322,13 +2440,71 @@ function parseEmailForTransaction(subject, body, from) {
  addEventListener('monei-sync',repaintSync);addEventListener('online',repaintSync);addEventListener('offline',repaintSync);
 
  /* ---------- Inicio ---------- */
+ // Use the same cents and month as the ledger. A missing day is a gap, not a zero in the future.
  const homeBeforeV2=views.home;
- views.home=()=>{const p=pace(),sm=spentMap(),states=sortedStates(sm,p),recent=sorted().slice(0,5);
-  return `${heading('Tu mes','')}<div class="v2-home">${plate(sm,p,false)}
-${budgets.length?`${sectionHead('Presupuestos','plan','Ver todos')}<div class="v2-card v2-budget-list">${states.slice(0,4).map(s=>budgetRow(s,p,'button',`data-action="v2-budget" data-id="${s.b.id}"`)).join('')}</div>`:`${sectionHead('Presupuestos')}<div class="empty"><h3>Ponle un tope a lo que gastas</h3><p>Con un presupuesto, Inicio te dice cuánto te queda y si vas al ritmo del mes.</p><button class="primary" data-action="budget">Crear presupuesto</button></div>`}
-${sectionHead('Mesadas','people','Detalle')}${mesadas()}
-${sectionHead('Últimos movimientos',recent.length?'transactions':'','Ver todos')}${recent.length?`<div class="v2-card v2-recent journal-day-items">${recent.map(dailyRow).join('')}</div>`:`<div class="empty"><h3>Un mes por empezar</h3><p>Registra un gasto o un ingreso con el botón +.</p><button class="primary" data-action="expense">Registrar movimiento</button></div>`}
-${syncLine()}</div>`;};
+ let flowType='expense';
+ actions['flow-type']=kind=>{
+  flowType=kind==='income'?'income':'expense';
+  render();
+  document.querySelector('[data-action="flow-type"][aria-pressed="true"]')?.focus({preventScroll:true});
+ };
+ function flowPanel(p){
+  const prior=new Date(+month.slice(0,4),+month.slice(5)-2,1);
+  const prev=prior.getFullYear()+'-'+String(prior.getMonth()+1).padStart(2,'0');
+  const nPrev=new Date(prior.getFullYear(),prior.getMonth()+1,0).getDate();
+  const label=d=>new Date(d+'-01T12:00:00').toLocaleDateString('es-DO',{month:'short'}).replace('.','');
+  function series(key,days){
+   const a=Array(days+1).fill(0);
+   for(const t of transactions)if(t.type===flowType&&t.date.startsWith(key)){
+    const d=Number(t.date.slice(8));if(d>0&&d<=days)a[d]+=t.dop;
+   }
+   for(let i=1;i<=days;i++)a[i]+=a[i-1];
+   return a;
+  }
+  const now=series(month,p.days),before=series(prev,nPrev);
+  const end=p.current?p.day:p.days,cut=Math.min(end,nPrev),base=before[cut],delta=now[end]-base;
+  const ceiling=Math.max(1,...now.slice(0,end+1),...before);
+  const x=i=>6+348*i/Math.max(p.days,nPrev),y=v=>108-98*v/ceiling;
+  function line(a,n){return a.slice(0,n+1).map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');}
+  const path=line(now,end),name=flowType==='expense'?'Gastos':'Ingresos';
+  const compare=base?(!delta?'Igual que':money(Math.abs(delta))+(delta>0?' más que':' menos que'))+' al '+cut+' de '+label(prev):'Sin registros hasta el '+cut+' de '+label(prev);
+  return `<section class="v2-card flow-panel"><header><h2>Acumulado</h2><div class="flow-switch" role="group" aria-label="Serie mensual">${[['expense','Gastos'],['income','Ingresos']].map(([k,l])=>`<button data-action="flow-type" data-id="${k}" aria-pressed="${flowType===k}">${l}</button>`).join('')}</div></header>
+  <div aria-live="polite"><strong>${money(now[end])}</strong><p>${p.current?'Al '+end+' de '+label(month)+' · ':''}${compare}</p></div>
+  <svg class="flow-graph" viewBox="0 0 360 116" preserveAspectRatio="none" role="img" aria-label="${name} acumulados hasta el ${end} de ${label(month)}, ${money(now[end])}. ${compare}.">
+   <defs><linearGradient id="flowWash" x2="0" y2="1"><stop stop-color="var(--fill)" stop-opacity=".26"/><stop offset="1" stop-color="var(--fill)" stop-opacity=".02"/></linearGradient></defs>
+   <path d="M6 10H354 M6 59H354 M6 108H354" stroke="var(--line)" fill="none"/>
+   <path d="${path} L${x(end)} 108Z" fill="url(#flowWash)"/>
+   <path d="${line(before,nPrev)}" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round"/>
+   <path d="${path}" fill="none" stroke="var(--fill)" stroke-width="3.2" stroke-linejoin="round"/>
+   <circle cx="${x(end)}" cy="${y(now[end])}" r="5" fill="var(--fill)" stroke="var(--surface)" stroke-width="2"/>
+  </svg>
+  <div class="flow-axis" aria-hidden="true"><span>1</span><span>8</span><span>15</span><span>23</span><span>${Math.max(p.days,nPrev)}</span></div>
+  <footer><span>${label(month)}</span><span>${label(prev)}</span><button class="link" data-route="trends">Análisis ${icon('arrow')}</button></footer></section>`;
+ }
+ function coast(){
+  return `<svg aria-hidden="true" class="coast" viewBox="0 0 240 112" fill="none">
+  <circle cx="157" cy="43" r="33" fill="var(--sun)"/>
+  <path d="M12 80Q40 57 61 61T95 55Q119 38 147 57T200 64L239 40V92H12Z" fill="var(--ridge)" opacity=".42"/>
+  <path d="M50 82Q76 64 103 67T151 68C181 55 190 29 216 32Q230 31 240 22V90H50Z" fill="var(--ridge)"/>
+  <path d="M2 80Q56 69 111 78T240 68V112H0Z" fill="var(--water)"/>
+  <path d="M149 84h34m-49 6h30m-11 6h22m-28 5h10" stroke="var(--hero)" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M83 28q6-2 11 5 2-7 10-9m-37 15q5 0 8 4 2-5 7-6" stroke="var(--text)" opacity=".74" stroke-width="2" stroke-linecap="round"/></svg>`;
+ }
+ views.home=()=>{
+  const p=pace(),sm=spentMap(),states=sortedStates(sm,p),recent=sorted().slice(0,5);
+  const plan=budgets.length?`${sectionHead('Presupuestos','plan','Ver todos')}<div class="v2-card v2-budget-list">${states.slice(0,4).map(s=>budgetRow(s,p,'button',`data-action="v2-budget" data-id="${esc(s.b.id)}"`)).join('')}</div>`:
+   `${sectionHead('Presupuestos')}<div class="empty"><h3>¿Cuánto quieres gastar?</h3><p>Asigna un límite mensual a una categoría.</p><button class="primary" data-action="budget">Crear presupuesto</button></div>`;
+  const ledger=recent.length?`${sectionHead('Últimos movimientos','transactions','Ver todos')}<div class="v2-card v2-recent journal-day-items">${recent.map(dailyRow).join('')}</div>`:'';
+  const hasData=recent.length>0;
+  return `${heading('Tu mes','')}<div class="v2-home vista-horizon">
+    ${plate(sm,p,false)}
+    ${hasData?flowPanel(p):'<section class="v2-card first-entry"><h2>Primer movimiento</h2><button class="primary" data-action="expense">'+icon('expense')+' Registrar gasto</button><button class="secondary" data-action="income">'+icon('income')+' Registrar ingreso</button></section>'}
+    <section class="budget-stack">${plan}</section>
+    ${hasData?`<section class="recent-stack">${ledger}</section>`:''}
+    <section class="horizon-people">${sectionHead('Mesadas','people','Detalle')}${mesadas()}</section>
+    ${syncLine()}
+  </div>`;
+ };
 
  /* ---------- Presupuesto ---------- */
  const open=new Set();let showOutside=false;
@@ -2345,14 +2521,37 @@ ${budgets.length?`${sectionHead(need?`${need} ${need===1?'pide':'piden'} atenci�
 ${sm.outside>0?`<details class="v2-budget v2-card v2-outside-box" data-v2-budget="outside"${showOutside?' open':''}><summary><span class="v2-budget-row"><span class="v2-budget-top"><b>Gastos sin presupuesto</b><span class="v2-budget-left">${nw(money(sm.outside))}</span></span><span class="v2-budget-note">Abre un gasto para asignarlo a un presupuesto.</span></span>${icon('arrow')}</summary>${showOutside?`<div class="v2-budget-body"><div class="journal-day-items">${outsideList.slice(0,60).map(dailyRow).join('')}</div>${outsideList.length>60?`<p class="sub">Se muestran 60 de ${outsideList.length}. El resto está en Movimientos.</p>`:''}</div>`:''}</details>`:''}
 ${sectionHead('Mesadas','people','Detalle')}${mesadas()}</div>`;};
 
- /* ---------- Movimientos ---------- */
+ /* Movimientos. Keep the summary in sync when search updates rows in place. */
  let filtersOpen=false;
+ function ledgerTotals(list){
+  let spend=0,income=0;
+  for(const t of list){if(t.type==='expense')spend+=t.dop;else if(t.type==='income')income+=t.dop;}
+  const amounts=[];
+  if(filter!=='income')amounts.push('<span>Gastos <b class="v2-total">'+money(spend)+'</b></span>');
+  if(filter!=='expense'&&movementPerson==='all')amounts.push('<span>Ingresos <b>'+money(income)+'</b></span>');
+  return amounts.join('');
+ }
+ document.addEventListener('input',e=>{
+  if(e.target.id!=='search')return;
+  const panel=document.querySelector('.ledger-totals');
+  if(panel)panel.innerHTML=ledgerTotals(matchingMovements());
+  const clear=document.querySelector('[data-action="clear-movement-filters"]');
+  if(clear)clear.hidden=!query&&filter==='all'&&movementPerson==='all';
+ });
+ document.addEventListener('click',e=>{
+  if(route==='transactions'&&e.target.closest('button[data-filter]'))render();
+ });
  actions['v2-filters']=()=>{filtersOpen=!filtersOpen;render();};
- views.transactions=()=>{const active=(filter!=='all'?1:0)+(movementPerson!=='all'?1:0),list=matchingMovements(),spend=list.filter(t=>t.type==='expense').reduce((n,t)=>n+t.dop,0),shown=filtersOpen||active>0;
-  return `${heading('Movimientos','')}<div class="ledger-controls v2-ledger"><div class="v2-searchbar"><div class="search-shell">${icon('search')}<input class="field search" id="search" type="search" placeholder="Buscar un movimiento" aria-label="Buscar movimientos" value="${esc(query)}"></div><button class="v2-filter-toggle" data-action="v2-filters" aria-expanded="${shown}" aria-controls="v2-filter-panel" aria-label="${active?`Filtros: ${active} activos`:'Filtros'}">${icon('settings')}${active?`<em>${active}</em>`:''}</button></div>
-<div class="v2-filter-panel" id="v2-filter-panel"${shown?'':' hidden'}><div class="segmented ledger-tabs">${[['all','Todos'],['expense','Gastos'],['income','Ingresos']].map(([id,label])=>`<button data-filter="${id}" aria-pressed="${filter===id}">${label}</button>`).join('')}</div>${personFilter('movement',movementPerson)}</div>
-<div class="ledger-row"><span id="count">${movementCountLabel()}</span><span class="v2-total">${spend?'− '+money(spend):''}</span></div></div>
-<div id="transaction-list">${filteredRows()}</div>${list.length?`<div class="ledger-export"><button class="link" data-action="export">Exportar CSV</button></div>`:''}`;};
+ actions['clear-movement-filters']=()=>{query='';filter='all';movementPerson='all';filtersOpen=false;render();};
+ views.transactions=()=>{
+  const active=(filter!=='all'?1:0)+(movementPerson!=='all'?1:0),list=matchingMovements(),shown=filtersOpen;
+  return `${heading('Movimientos','')}<div class="ledger-controls v2-ledger">
+  <div class="v2-searchbar"><div class="search-shell">${icon('search')}<input class="field search" id="search" type="search" placeholder="Buscar un movimiento" aria-label="Buscar movimientos" value="${esc(query)}"></div><button class="v2-filter-toggle" data-action="v2-filters" aria-expanded="${shown}" aria-controls="v2-filter-panel" aria-label="${active?'Filtros activos, '+active:'Filtros'}">${icon('settings')}${active?`<em>${active}</em>`:''}</button></div>
+  <div class="v2-filter-panel" id="v2-filter-panel"${shown?'':' hidden'}><div class="segmented ledger-tabs">${[['all','Todos'],['expense','Gastos'],['income','Ingresos']].map(([id,label])=>`<button data-filter="${id}" aria-pressed="${filter===id}">${label}</button>`).join('')}</div>${filter==='income'?'':personFilter('movement',movementPerson)}</div>
+  <div class="ledger-row"><span id="count">${movementCountLabel()}</span><button class="link" data-action="clear-movement-filters"${query||active?'':' hidden'}>Limpiar filtros</button></div>
+  <div class="ledger-totals" aria-live="polite">${ledgerTotals(list)}</div></div>
+  <div id="transaction-list">${filteredRows()}</div>${list.length?`<div class="ledger-export"><button class="link" data-action="export">Exportar CSV</button></div>`:''}`;
+ };
 
  /* ---------- Más ---------- */
  const row=(route,ic,title,desc)=>`<button class="row tool-row" data-route="${route}"><span class="row-icon">${icon(ic)}</span><span class="row-main"><b>${title}</b><span class="sub">${desc}</span></span>${icon('arrow')}</button>`;
